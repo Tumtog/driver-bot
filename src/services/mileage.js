@@ -2,6 +2,7 @@ import { and, eq } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { dailyMileage } from "../db/schema.js";
 
+// Пробіг за дату; null якщо не внесено
 export async function getMileage(userId, date) {
   const [row] = await db
     .select({ km: dailyMileage.km })
@@ -20,4 +21,11 @@ export async function saveMileage(userId, date, km, tx = db) {
       target: [dailyMileage.userId, dailyMileage.date],
       set: { km, updatedAt: new Date() },
     });
+}
+
+// Прибирає пробіг за дату (дня без запису немає в метриках "за км")
+export async function deleteMileage(userId, date, tx = db) {
+  await tx
+    .delete(dailyMileage)
+    .where(and(eq(dailyMileage.userId, userId), eq(dailyMileage.date, date)));
 }

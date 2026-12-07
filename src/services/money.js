@@ -10,12 +10,12 @@ export function parseKopecks(input) {
   return kopecks > 0n && kopecks <= MAX_KOPECKS ? kopecks : null;
 }
 
-// Цілі км; null якщо некоректно
+// Цілі км; 0 дозволено (означає "прибрати пробіг"); null якщо некоректно
 export function parseKm(input) {
   const s = input.trim();
   if (!/^\d{1,4}$/.test(s)) return null;
   const km = Number(s);
-  return km > 0 && km <= MAX_KM ? km : null;
+  return km <= MAX_KM ? km : null;
 }
 
 // bigint копійок -> "4 800" або "4 800,50" (без валюти, "грн" лежить в i18n)

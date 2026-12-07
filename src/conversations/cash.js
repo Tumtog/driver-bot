@@ -42,7 +42,7 @@ export async function cashConversation(conversation, ctx) {
     await ctx.reply(t("cash-cancelled"));
   };
 
-  // 1. Дата (FREE: сьогодні / вчора). Дату фіксуємо через conversation.now() для детермінізму replay
+  // 1. Дата (FREE: сьогодні / вчора). Час фіксуємо через conversation.now() для детермінізму replay
   const now = new Date(await conversation.now());
   const today = todayLocal(tz, now);
   const dates = { today, yesterday: shiftDate(today, -1) };
@@ -84,7 +84,8 @@ export async function cashConversation(conversation, ctx) {
     await ctx.reply(t("cash-bad-amount"), { reply_markup: cancelKb });
   }
 
-  // 3. Пробіг (необов'язково)
+  // 3. Пробіг (необов'язково).
+  // km: null = не чіпати, 0 = прибрати, >0 = записати
   const existingKm = await conversation.external(() => getMileage(userId, date));
   await ctx.reply(
     existingKm
@@ -99,15 +100,20 @@ export async function cashConversation(conversation, ctx) {
     if (input.cancelled) return cancel();
     if (input.skipped) break;
     if (input.text) {
-      km = parseKm(input.text);
-      if (km !== null) break;
+      const parsed = parseKm(input.text);
+      if (parsed !== null) {
+        // 0 без існуючого пробігу = те саме, що "Пропустити"
+        km = parsed === 0 && !existingKm ? null : parsed;
+        break;
+      }
     }
     await ctx.reply(t("cash-bad-mileage"), { reply_markup: skipKb });
   }
 
   // 4. Підтвердження
   const lines = [t("cash-confirm", { date: formatShort(date), amount: formatUah(amount) })];
-  if (km !== null) lines.push(t("cash-confirm-km", { km: String(km) }));
+  if (km === 0) lines.push(t("cash-confirm-km-removed"));
+  else if (km !== null) lines.push(t("cash-confirm-km", { km: String(km) }));
   await ctx.reply(lines.join("\n"), {
     reply_markup: new InlineKeyboard()
       .text(t("btn-save"), "cash:save")

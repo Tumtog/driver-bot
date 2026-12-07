@@ -1,8 +1,9 @@
 import { and, eq, isNull } from "drizzle-orm";
 import { db } from "../db/client.js";
 import { incomeEntries } from "../db/schema.js";
-import { saveMileage } from "./mileage.js";
+import { saveMileage, deleteMileage } from "./mileage.js";
 
+// Каса за дату по джерелу (за замовчуванням total); null якщо запису немає
 export async function getCash(userId, date, source = "total") {
   const [row] = await db
     .select({ amount: incomeEntries.amount })
@@ -20,7 +21,8 @@ export async function getCash(userId, date, source = "total") {
 }
 
 // Каса + (опційно) пробіг однією транзакцією.
-// Індекс часткový (where deleted_at is null), тому targetWhere обов'язковий.
+// Індекс частковий (where deleted_at is null), тому targetWhere обов'язковий.
+// km: null = не чіпати, 0 = прибрати, >0 = записати
 export async function saveCashDay({ userId, date, amount, km = null, source = "total" }) {
   await db.transaction(async (tx) => {
     await tx
@@ -31,6 +33,8 @@ export async function saveCashDay({ userId, date, amount, km = null, source = "t
         targetWhere: isNull(incomeEntries.deletedAt),
         set: { amount },
       });
-    if (km !== null) await saveMileage(userId, date, km, tx);
+
+    if (km === 0) await deleteMileage(userId, date, tx);
+    else if (km !== null) await saveMileage(userId, date, km, tx);
   });
 }
