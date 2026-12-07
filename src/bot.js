@@ -5,6 +5,7 @@ import { userMiddleware } from "./middleware/user.js";
 import { onboarding } from "./handlers/start.js";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { cashConversation } from "./conversations/cash.js";
+import { menu } from "./handlers/menu.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -21,9 +22,11 @@ export function createBot() {
       plugins: [userMiddleware, i18n],
     }),
   );
+  bot.use(menu);
+bot.use(onboarding);
   bot.use(onboarding);
   // Temporary smoke-test handler, replaced by onboarding in step 2
-  bot.command("start", (ctx) => ctx.reply(ctx.t("ping")));
+  // bot.command("start", (ctx) => ctx.reply(ctx.t("ping")));
 
   bot.catch((err) => console.error("Bot error:", err.error));
   return bot;
