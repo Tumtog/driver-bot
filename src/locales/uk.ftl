@@ -1,0 +1,1 @@
+ping = ✅ DRIVER працює
