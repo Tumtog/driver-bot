@@ -8,4 +8,6 @@ const localesDir = fileURLToPath(new URL("./locales", import.meta.url));
 export const i18n = new I18n({
   defaultLocale: "uk",
   directory: localesDir,
+  // Мова користувача з БД (ctx.user заповнює middleware/user.js)
+  localeNegotiator: (ctx) => ctx.user?.lang ?? "uk",
 });
