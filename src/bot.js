@@ -6,6 +6,7 @@ import { onboarding } from "./handlers/start.js";
 // import { menu } from "./handlers/menu.js";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { cashConversation } from "./conversations/cash.js";
+import { expenseConversation } from "./conversations/expense.js";
 import { menuComposer } from "./handlers/menu.js";
 
 export function createBot() {
@@ -20,6 +21,18 @@ export function createBot() {
     createConversation(cashConversation, {
       id: "cash",
       // ctx усередині діалогу збирається заново, тому потрібні ті самі плагіни
+      plugins: [userMiddleware, i18n],
+    }),
+  );
+  bot.use(
+    createConversation(cashConversation, {
+      id: "cash",
+      plugins: [userMiddleware, i18n],
+    }),
+  );
+  bot.use(
+    createConversation(expenseConversation, {
+      id: "expense",
       plugins: [userMiddleware, i18n],
     }),
   );

@@ -7,7 +7,7 @@ const isMenu = (key) => (ctx) => ctx.message?.text === ctx.t(key);
 
 // 💰 Cash: start the cash dialog
 menuComposer.filter(isMenu("menu-cash"), async (ctx) => {
-  await ctx.conversation.enter("cashConversation");
+  await ctx.conversation.enter("cash");
 });
 
 // 🧾 Expenses: choose the type first
@@ -22,7 +22,7 @@ menuComposer.filter(isMenu("menu-expenses"), async (ctx) => {
 // Type buttons start the expense dialog (the dialog reads kind from this callback data)
 menuComposer.callbackQuery(/^exp:start:(fuel|other)$/, async (ctx) => {
   await ctx.answerCallbackQuery();
-  await ctx.conversation.enter("expenseConversation");
+  await ctx.conversation.enter("expense");
 });
 
 // Placeholders until steps 5-7 are implemented
