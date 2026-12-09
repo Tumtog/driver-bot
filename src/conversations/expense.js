@@ -3,7 +3,7 @@ import { todayLocal, shiftDate, formatShort } from "../services/dates.js";
 import { parseKopecks, formatUah } from "../services/money.js";
 import { saveExpense } from "../services/expenses.js";
 
-// const MENU_KEYS = ["menu-cash", "menu-expenses", "menu-reports", "menu-history", "menu-settings"];
+const MENU_KEYS = ["menu-cash", "menu-expenses", "menu-reports", "menu-history", "menu-settings"];
 const CATEGORIES = ["wash", "repair", "parking", "food", "misc"];
 const NOTE_MAX = 200;
 
