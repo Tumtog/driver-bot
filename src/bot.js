@@ -25,12 +25,6 @@ export function createBot() {
     }),
   );
   bot.use(
-    createConversation(cashConversation, {
-      id: "cash",
-      plugins: [userMiddleware, i18n],
-    }),
-  );
-  bot.use(
     createConversation(expenseConversation, {
       id: "expense",
       plugins: [userMiddleware, i18n],
