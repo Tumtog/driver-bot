@@ -1,7 +1,33 @@
-import { Composer } from "grammy";
-import { hears } from "@grammyjs/i18n";
+import { Composer, InlineKeyboard } from "grammy";
 
-export const menu = new Composer();
+export const menuComposer = new Composer();
 
-// Кнопка "💰 Каса" запускає діалог внесення каси
-menu.filter(hears("menu-cash"), (ctx) => ctx.conversation.enter("cash"));
+// Matches a reply-keyboard press by the localized button label
+const isMenu = (key) => (ctx) => ctx.message?.text === ctx.t(key);
+
+// 💰 Cash: start the cash dialog
+menuComposer.filter(isMenu("menu-cash"), async (ctx) => {
+  await ctx.conversation.enter("cashConversation");
+});
+
+// 🧾 Expenses: choose the type first
+menuComposer.filter(isMenu("menu-expenses"), async (ctx) => {
+  await ctx.reply(ctx.t("exp-pick-type"), {
+    reply_markup: new InlineKeyboard()
+      .text(ctx.t("exp-type-fuel"), "exp:start:fuel")
+      .text(ctx.t("exp-type-other"), "exp:start:other"),
+  });
+});
+
+// Type buttons start the expense dialog (the dialog reads kind from this callback data)
+menuComposer.callbackQuery(/^exp:start:(fuel|other)$/, async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await ctx.conversation.enter("expenseConversation");
+});
+
+// Placeholders until steps 5-7 are implemented
+for (const key of ["menu-reports", "menu-history", "menu-settings"]) {
+  menuComposer.filter(isMenu(key), async (ctx) => {
+    await ctx.reply(ctx.t("menu-soon"));
+  });
+}

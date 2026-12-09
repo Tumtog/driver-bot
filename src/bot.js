@@ -3,9 +3,10 @@ import { config } from "./config.js";
 import { i18n } from "./i18n.js";
 import { userMiddleware } from "./middleware/user.js";
 import { onboarding } from "./handlers/start.js";
-import { menu } from "./handlers/menu.js";
+// import { menu } from "./handlers/menu.js";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { cashConversation } from "./conversations/cash.js";
+import { menuComposer } from "./handlers/menu.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -22,7 +23,7 @@ export function createBot() {
       plugins: [userMiddleware, i18n],
     }),
   );
-  bot.use(menu);
+  bot.use(menuComposer);
   bot.use(onboarding);
 
   bot.catch((err) => console.error("Bot error:", err.error));
