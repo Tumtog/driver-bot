@@ -1,0 +1,39 @@
+# Архитектура DRIVER
+
+## Меню
+💰 Касса | 🧾 Расходы (⛽ Топливо, 🛠 Прочие) | 📊 Отчёты | 📅 История | ⚙️ Настройки
+
+## Структура
+src/
+  index.ts          # сервер + webhook
+  bot.ts            # сборка бота и middleware
+  config.ts         # env
+  db/               # schema.ts, client.js, migrations/
+  middleware/       # user.js (загрузка юзера, tz), plan.js (FREE/PRO)
+  locales/          # uk.ftl, ru.ftl
+  conversations/    # cash.js (с пробегом), expense.js, rent.js
+  handlers/         # menu, reports, history, settings
+  services/         # finance.js (агрегация периодов), mileage.js, payments.js (LiqPay)
+  keyboards/
+
+## Таблицы
+- users: id, telegram_id (unique), lang, tz, plan, pro_until, created_at
+- rent_rates: user_id, daily_amount, valid_from
+- income_entries: user_id, date, source (total|ontaxi|uklon|cash), amount, deleted_at; unique (user_id, date, source)
+- daily_mileage: user_id, date, km (int), updated_at; unique (user_id, date)
+- expense_entries: user_id, date, kind (fuel|other), category, amount, note, deleted_at
+- payments: user_id, provider, order_id (unique), amount, status, created_at
+
+## Правила
+- Деньги: bigint в копейках. Удаление мягкое (deleted_at).
+- Аренда по календарным дням: считается в запросе через rent_rates + generate_series, строк на каждый день нет.
+- FREE пишет кассу в source=total, PRO по службам. При апгрейде старые записи остаются total.
+- Пробег: целые км, один раз в день (не по службам). Необязательный шаг в конце сценария кассы («Пробег за день? [Пропустить]»). При PRO с несколькими источниками спрашивается после последнего. Редактируется в «Истории». Повторный ввод за дату перезаписывает значение.
+- Метрики «за км» (services/mileage.ts): берутся только дни, где есть запись в daily_mileage; выручка и расходы (включая аренду) для числителя считаются за те же дни. Нет дней с пробегом: блок не показывается.
+- FREE в отчётах: выручка за 1 км, чистыми за 1 км, общий пробег за период.
+- PRO в отчётах: всё из FREE, плюс средний пробег за смену, грн/км по дням, лучший и худший день по грн/км, сравнение грн/км между периодами, расходы на 1 км по категориям.
+- PRO: pro_until; оплата LiqPay, callback проверяет подпись и продлевает на 30 дней по order_id (идемпотентно). В MVP есть админ-команда ручной выдачи PRO.
+- Webhook с secret token, Postgres как плагин Railway, деплой из main.
+
+## Env (только имена)
+BOT_TOKEN, DATABASE_URL, WEBHOOK_URL, WEBHOOK_SECRET, LIQPAY_PUBLIC_KEY, LIQPAY_PRIVATE_KEY, ADMIN_TELEGRAM_ID
