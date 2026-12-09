@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  smallint,
 } from "drizzle-orm/pg-core";
 
 export const planEnum = pgEnum("plan", ["free", "pro"]);
@@ -45,6 +46,8 @@ export const rentRates = pgTable(
       .notNull()
       .references(() => users.id),
     dailyAmount: money("daily_amount"),
+    // Бітова маска оплачуваних днів: біт 0 = Пн ... біт 6 = Нд, 127 = усі
+    weekdays: smallint("weekdays").notNull().default(127),
     validFrom: date("valid_from", { mode: "string" }).notNull(),
   },
   (t) => [primaryKey({ columns: [t.userId, t.validFrom] })],
@@ -115,9 +118,6 @@ export const payments = pgTable("payments", {
     .notNull()
     .defaultNow(),
 });
-// додати smallint до імпорту з drizzle-orm/pg-core
-// у rentRates, після dailyAmount:
-//   weekdays: smallint("weekdays").notNull().default(127),
 
 // Дні, за які оренда не нараховується (авто в ремонті, ТО)
 export const rentDaysOff = pgTable(
