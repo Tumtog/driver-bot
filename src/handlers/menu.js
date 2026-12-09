@@ -1,5 +1,6 @@
 import { Composer, InlineKeyboard } from "grammy";
-
+import { replyDayPanel } from "./panel.js";
+import { todayLocal } from "../services/dates.js";
 export const menuComposer = new Composer();
 
 // Matches a reply-keyboard press by the localized button label
@@ -24,9 +25,12 @@ menuComposer.callbackQuery(/^exp:start:(fuel|other)$/, async (ctx) => {
   await ctx.answerCallbackQuery();
   await ctx.conversation.enter("expense");
 });
-
+// 🏠 Панель дня за сьогодні
+menuComposer.filter(isMenu("menu-home"), async (ctx) => {
+  await replyDayPanel(ctx, todayLocal(ctx.user.tz));
+});
 // Placeholders until steps 5-7 are implemented
-for (const key of ["menu-reports", "menu-history", "menu-settings"]) {
+for (const key of ["menu-reports", "menu-history"]) {
   menuComposer.filter(isMenu(key), async (ctx) => {
     await ctx.reply(ctx.t("menu-soon"));
   });

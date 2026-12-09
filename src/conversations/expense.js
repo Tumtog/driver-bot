@@ -3,12 +3,12 @@ import { todayLocal, shiftDate, formatShort } from "../services/dates.js";
 import { parseKopecks, formatUah } from "../services/money.js";
 import { saveExpense } from "../services/expenses.js";
 
-const MENU_KEYS = ["menu-cash", "menu-expenses", "menu-reports", "menu-history", "menu-settings"];
+// const MENU_KEYS = ["menu-cash", "menu-expenses", "menu-reports", "menu-history", "menu-settings"];
 const CATEGORIES = ["wash", "repair", "parking", "food", "misc"];
 const NOTE_MAX = 200;
 
 // Menu button pressed during the dialog = leave the dialog
-const isMenuText = (ctx, text) => MENU_KEYS.some((k) => ctx.t(k) === text);
+// const isMenuText = (ctx, text) => MENU_KEYS.some((k) => ctx.t(k) === text);
 
 export async function expenseConversation(conversation, ctx) {
   const t = (key, vars) => ctx.t(key, vars);
@@ -53,14 +53,23 @@ export async function expenseConversation(conversation, ctx) {
 
   await ctx.reply(t(`exp-pick-date-${kind}`), {
     reply_markup: new InlineKeyboard()
-      .text(t("cash-date-today", { date: formatShort(dates.today) }), "exp:d:today")
-      .text(t("cash-date-yesterday", { date: formatShort(dates.yesterday) }), "exp:d:yesterday")
+      .text(
+        t("cash-date-today", { date: formatShort(dates.today) }),
+        "exp:d:today",
+      )
+      .text(
+        t("cash-date-yesterday", { date: formatShort(dates.yesterday) }),
+        "exp:d:yesterday",
+      )
       .row()
       .text(t("btn-cancel"), "exp:cancel"),
   });
-  const pickDate = await conversation.waitForCallbackQuery(/^exp:(d:(today|yesterday)|cancel)$/, {
-    otherwise: (c) => c.reply(t("cash-use-buttons")),
-  });
+  const pickDate = await conversation.waitForCallbackQuery(
+    /^exp:(d:(today|yesterday)|cancel)$/,
+    {
+      otherwise: (c) => c.reply(t("cash-use-buttons")),
+    },
+  );
   await pickDate.answerCallbackQuery();
   if (pickDate.callbackQuery.data === "exp:cancel") return cancel();
   const date = dates[pickDate.callbackQuery.data.split(":")[2]];
@@ -110,7 +119,10 @@ export async function expenseConversation(conversation, ctx) {
   // 5. Confirmation
   const lines = [
     kind === "fuel"
-      ? t("exp-confirm-fuel", { date: formatShort(date), amount: formatUah(amount) })
+      ? t("exp-confirm-fuel", {
+          date: formatShort(date),
+          amount: formatUah(amount),
+        })
       : t("exp-confirm-other", {
           category: t(`exp-cat-${category}`),
           date: formatShort(date),
@@ -123,14 +135,24 @@ export async function expenseConversation(conversation, ctx) {
       .text(t("btn-save"), "exp:save")
       .text(t("btn-cancel"), "exp:cancel"),
   });
-  const confirm = await conversation.waitForCallbackQuery(/^exp:(save|cancel)$/, {
-    otherwise: (c) => c.reply(t("cash-use-buttons")),
-  });
+  const confirm = await conversation.waitForCallbackQuery(
+    /^exp:(save|cancel)$/,
+    {
+      otherwise: (c) => c.reply(t("cash-use-buttons")),
+    },
+  );
   await confirm.answerCallbackQuery();
   if (confirm.callbackQuery.data === "exp:cancel") return cancel();
 
   // 6. Save
-  await conversation.external(() => saveExpense({ userId, date, kind, category, amount, note }));
-  await ctx.reply(t("exp-saved"));
+  await conversation.external(() =>
+    saveExpense({ userId, date, kind, category, amount, note }),
+  );
+  await ctx.reply(t("cash-saved"));
+  // Панель дня за дату запису (не завжди за сьогодні)
+  const panel = await conversation.external(() =>
+    renderDayPanel(t, userId, date, tz),
+  );
+  await ctx.reply(panel.text, panelExtra(t, panel));
   // TODO (step 5): show the day panel after saving
 }

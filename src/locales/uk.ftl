@@ -47,3 +47,74 @@ exp-confirm-fuel = ⛽ Пальне за { $date }: { $amount } грн
 exp-confirm-other = 🛠 { $category } за { $date }: { $amount } грн
 exp-confirm-note = 📝 { $note }
 exp-saved = ✅ Витрату збережено
+menu-home = 🏠 Сьогодні
+btn-done = ✅ Готово
+btn-set-rent = 🚕 Вказати оренду
+
+panel-title-today = 🏠 Сьогодні, { $date }
+panel-title-date = 🏠 { $date }
+panel-revenue = 💰 Виручка: <b>{ $amount } грн</b>
+panel-expenses = Витрати:
+panel-rent = 🚕 Оренда — { $amount } грн
+panel-fuel = ⛽ Пальне — { $amount } грн
+panel-other = 🛠 Інші витрати — { $amount } грн
+panel-net = 💵 Чистий результат: <b>{ $amount } грн</b>
+panel-km = 🛣 Пробіг: { $km } км
+panel-rev-km = Виручка за 1 км: { $amount } грн
+panel-net-km = Чистими за 1 км: { $amount } грн
+panel-rent-hint = ℹ️ Вкажіть оренду авто (або що авто власне), щоб бачити чистий результат.
+
+wd-0 = Пн
+wd-1 = Вт
+wd-2 = Ср
+wd-3 = Чт
+wd-4 = Пт
+wd-5 = Сб
+wd-6 = Нд
+
+settings-title = ⚙️ Налаштування
+settings-rent = 🚕 Оренда авто
+rent-screen-none = 🚕 Оренду ще не вказано.
+rent-screen-own = 🚗 Власне авто: оренда не враховується.
+    Діє з: { $date }
+rent-screen-rate =
+    🚕 Оренда: { $amount } грн/день
+    Оплачувані дні: { $days }
+    Діє з: { $date }
+rent-btn-change = ✏️ Змінити ставку
+rent-btn-off-add = 🔧 Додати вихідні (ремонт/ТО)
+rent-btn-off-remove = ↩️ Прибрати вихідні
+
+rent-pick-mode = Як ви працюєте?
+rent-mode-rent = 🚕 Орендую авто
+rent-mode-own = 🚗 Власне авто
+rent-ask-amount = Вкажіть оренду за день, грн:
+rent-pick-schedule = Які дні оплачуються?
+rent-sched-all = Щодня
+rent-sched-six = 6 днів (обрати вихідний)
+rent-sched-custom = Свої дні
+rent-pick-dayoff = Оберіть день, який НЕ оплачується:
+rent-pick-days = Позначте оплачувані дні:
+rent-bad-days = Оберіть хоча б один день.
+rent-days-all = щодня
+rent-ask-date = З якої дати діє ця ставка? Натисніть кнопку або введіть дату ДД.ММ.РРРР
+rent-date-today = Сьогодні, { $date }
+rent-bad-date = Не схоже на дату. Формат: ДД.ММ.РРРР
+rent-date-out-of-range = Дата задалеко: не більше ніж на { $ahead } дн. уперед і { $back } дн. назад.
+rent-confirm-rent =
+    🚕 Оренда: { $amount } грн/день
+    Оплачувані дні: { $days }
+    Діє з: { $date }
+rent-confirm-own =
+    🚗 Власне авто, оренда не враховується
+    Діє з: { $date }
+rent-saved = ✅ Збережено.
+
+off-ask-from = З якої дати авто не працює (ремонт, ТО)? Кнопка або ДД.ММ.РРРР
+off-ask-to = По яку дату включно?
+off-btn-one-day = Лише цей день
+off-bad-range = Кінцева дата раніше початкової або період довший за { $max } дн.
+off-confirm-add = 🔧 Вихідні (оренда не нараховується): { $from } — { $to }
+off-confirm-remove = ↩️ Прибрати вихідні: { $from } — { $to }
+off-saved-add = ✅ Вихідні додано.
+off-saved-remove = ✅ Вихідні прибрано.

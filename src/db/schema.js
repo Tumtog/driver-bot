@@ -115,3 +115,18 @@ export const payments = pgTable("payments", {
     .notNull()
     .defaultNow(),
 });
+// додати smallint до імпорту з drizzle-orm/pg-core
+// у rentRates, після dailyAmount:
+//   weekdays: smallint("weekdays").notNull().default(127),
+
+// Дні, за які оренда не нараховується (авто в ремонті, ТО)
+export const rentDaysOff = pgTable(
+  "rent_days_off",
+  {
+    userId: integer("user_id")
+      .notNull()
+      .references(() => users.id),
+    date: date("date", { mode: "string" }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.date] })],
+);

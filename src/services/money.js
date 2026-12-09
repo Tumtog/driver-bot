@@ -3,7 +3,10 @@ const MAX_KM = 2000;
 
 // "4800", "4 800,5", "4800.50" -> bigint копійок; null якщо некоректно
 export function parseKopecks(input) {
-  const s = input.trim().replace(/[\s\u00A0]/g, "").replace(",", ".");
+  const s = input
+    .trim()
+    .replace(/[\s\u00A0]/g, "")
+    .replace(",", ".");
   if (!/^\d{1,7}(\.\d{1,2})?$/.test(s)) return null;
   const [whole, frac = ""] = s.split(".");
   const kopecks = BigInt(whole) * 100n + BigInt(frac.padEnd(2, "0"));
@@ -21,7 +24,13 @@ export function parseKm(input) {
 // bigint копійок -> "4 800" або "4 800,50" (без валюти, "грн" лежить в i18n)
 export function formatUah(kopecks) {
   const k = BigInt(kopecks);
-  const whole = (k / 100n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
-  const frac = k % 100n;
-  return frac === 0n ? whole : `${whole},${frac.toString().padStart(2, "0")}`;
+  const sign = k < 0n ? "-" : "";
+  const abs = k < 0n ? -k : k;
+  const whole = (abs / 100n)
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, "\u00A0");
+  const frac = abs % 100n;
+  return frac === 0n
+    ? `${sign}${whole}`
+    : `${sign}${whole},${frac.toString().padStart(2, "0")}`;
 }

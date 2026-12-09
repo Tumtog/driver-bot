@@ -7,6 +7,9 @@ import { onboarding } from "./handlers/start.js";
 import { conversations, createConversation } from "@grammyjs/conversations";
 import { cashConversation } from "./conversations/cash.js";
 import { expenseConversation } from "./conversations/expense.js";
+import { rentConversation } from "./conversations/rent.js";
+import { daysOffConversation } from "./conversations/daysoff.js";
+import { settingsComposer } from "./handlers/settings.js";
 import { menuComposer } from "./handlers/menu.js";
 
 export function createBot() {
@@ -30,7 +33,14 @@ export function createBot() {
       plugins: [userMiddleware, i18n],
     }),
   );
+    bot.use(
+    createConversation(rentConversation, { id: "rent", plugins: [userMiddleware, i18n] }),
+  );
+  bot.use(
+    createConversation(daysOffConversation, { id: "daysoff", plugins: [userMiddleware, i18n] }),
+  );
   bot.use(menuComposer);
+  bot.use(settingsComposer); 
   bot.use(onboarding);
 
   bot.catch((err) => console.error("Bot error:", err.error));
