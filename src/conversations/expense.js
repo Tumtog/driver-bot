@@ -8,7 +8,7 @@ const CATEGORIES = ["wash", "repair", "parking", "food", "misc"];
 const NOTE_MAX = 200;
 
 // Menu button pressed during the dialog = leave the dialog
-// const isMenuText = (ctx, text) => MENU_KEYS.some((k) => ctx.t(k) === text);
+const isMenuText = (ctx, text) => MENU_KEYS.some((k) => ctx.t(k) === text);
 
 export async function expenseConversation(conversation, ctx) {
   const t = (key, vars) => ctx.t(key, vars);
