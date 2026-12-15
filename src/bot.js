@@ -33,16 +33,27 @@ export function createBot() {
       plugins: [userMiddleware, i18n],
     }),
   );
-    bot.use(
-    createConversation(rentConversation, { id: "rent", plugins: [userMiddleware, i18n] }),
+  bot.use(
+    createConversation(rentConversation, {
+      id: "rent",
+      plugins: [userMiddleware, i18n],
+    }),
   );
   bot.use(
-    createConversation(daysOffConversation, { id: "daysoff", plugins: [userMiddleware, i18n] }),
+    createConversation(daysOffConversation, {
+      id: "daysoff",
+      plugins: [userMiddleware, i18n],
+    }),
   );
-  bot.use(menuComposer);
-  bot.use(settingsComposer); 
   bot.use(onboarding);
+  bot.use(menuComposer);
+  bot.use(settingsComposer);
 
+  // Страховка: старі/невідомі inline-кнопки не мають "висіти" зі спінером
+  bot.on("callback_query:data", async (ctx) => {
+    console.log(`[bot] Необроблений callback: ${ctx.callbackQuery.data}`);
+    await ctx.answerCallbackQuery();
+  });
   bot.catch((err) => console.error("Bot error:", err.error));
   return bot;
 }

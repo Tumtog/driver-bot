@@ -118,3 +118,4 @@ off-confirm-add = 🔧 Выходные (аренда не начисляетс�
 off-confirm-remove = ↩️ Убрать выходные: { $from } — { $to }
 off-saved-add = ✅ Выходные добавлены.
 off-saved-remove = ✅ Выходные убраны.
+menu-soon = 🚧 Этот раздел ещё в разработке

@@ -3,11 +3,10 @@ import { todayLocal, shiftDate, formatShort } from "../services/dates.js";
 import { parseKopecks, parseKm, formatUah } from "../services/money.js";
 import { getCash, saveCashDay } from "../services/cash.js";
 import { getMileage } from "../services/mileage.js";
+// Спільні утиліти діалогів та панель дня
+import { isMenuText } from "./common.js";
+import { renderDayPanel, panelExtra } from "../handlers/panel.js";
 
-// const MENU_KEYS = ["menu-cash", "menu-expenses", "menu-reports", "menu-history", "menu-settings"];
-
-// Натиснута кнопка головного меню під час діалогу = вихід з діалогу
-// const isMenuText = (ctx, text) => MENU_KEYS.some((k) => ctx.t(k) === text);
 
 export async function cashConversation(conversation, ctx) {
   const t = (key, vars) => ctx.t(key, vars);

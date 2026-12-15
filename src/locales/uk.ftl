@@ -118,3 +118,4 @@ off-confirm-add = 🔧 Вихідні (оренда не нараховуєть�
 off-confirm-remove = ↩️ Прибрати вихідні: { $from } — { $to }
 off-saved-add = ✅ Вихідні додано.
 off-saved-remove = ✅ Вихідні прибрано.
+menu-soon = 🚧 Цей розділ ще в розробці

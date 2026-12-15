@@ -2,13 +2,11 @@ import { InlineKeyboard } from "grammy";
 import { todayLocal, shiftDate, formatShort } from "../services/dates.js";
 import { parseKopecks, formatUah } from "../services/money.js";
 import { saveExpense } from "../services/expenses.js";
+import { isMenuText } from "./common.js";
+import { renderDayPanel, panelExtra } from "../handlers/panel.js";
 
-const MENU_KEYS = ["menu-cash", "menu-expenses", "menu-reports", "menu-history", "menu-settings"];
 const CATEGORIES = ["wash", "repair", "parking", "food", "misc"];
 const NOTE_MAX = 200;
-
-// Menu button pressed during the dialog = leave the dialog
-const isMenuText = (ctx, text) => MENU_KEYS.some((k) => ctx.t(k) === text);
 
 export async function expenseConversation(conversation, ctx) {
   const t = (key, vars) => ctx.t(key, vars);
@@ -148,11 +146,10 @@ export async function expenseConversation(conversation, ctx) {
   await conversation.external(() =>
     saveExpense({ userId, date, kind, category, amount, note }),
   );
-  await ctx.reply(t("cash-saved"));
+  await ctx.reply(t("exp-saved"));
   // Панель дня за дату запису (не завжди за сьогодні)
   const panel = await conversation.external(() =>
     renderDayPanel(t, userId, date, tz),
   );
   await ctx.reply(panel.text, panelExtra(t, panel));
-  // TODO (step 5): show the day panel after saving
 }

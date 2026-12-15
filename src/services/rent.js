@@ -24,7 +24,12 @@ export function formatWeekdays(t, mask) {
 }
 
 // Та сама valid_from перезаписує ставку (PK user_id + valid_from)
-export async function saveRentRate({ userId, dailyAmount, weekdays, validFrom }) {
+export async function saveRentRate({
+  userId,
+  dailyAmount,
+  weekdays,
+  validFrom,
+}) {
   await db
     .insert(rentRates)
     .values({ userId, dailyAmount, weekdays, validFrom })
@@ -32,7 +37,9 @@ export async function saveRentRate({ userId, dailyAmount, weekdays, validFrom })
       target: [rentRates.userId, rentRates.validFrom],
       set: { dailyAmount, weekdays },
     });
-  console.log(`[rent] Збережено ставку: user=${userId}, діє з ${validFrom}, дні=${weekdays}`);
+  console.log(
+    `[rent] Збережено ставку: user=${userId}, діє з ${validFrom}, дні=${weekdays}`,
+  );
 }
 
 // Чи задавав користувач хоч раз ставку (0 = "власне авто" теж ставка)
@@ -87,7 +94,7 @@ export async function getRent(userId, from, to) {
 export async function addDaysOff(userId, from, to) {
   await db.execute(sql`
     insert into rent_days_off (user_id, date)
-    select ${userId}, d::date
+        select ${userId}::int, d::date
     from generate_series(${from}::timestamp, ${to}::timestamp, interval '1 day') as g(d)
     on conflict do nothing
   `);
@@ -98,7 +105,11 @@ export async function removeDaysOff(userId, from, to) {
   await db
     .delete(rentDaysOff)
     .where(
-      and(eq(rentDaysOff.userId, userId), gte(rentDaysOff.date, from), lte(rentDaysOff.date, to)),
+      and(
+        eq(rentDaysOff.userId, userId),
+        gte(rentDaysOff.date, from),
+        lte(rentDaysOff.date, to),
+      ),
     );
   console.log(`[rent] Прибрано вихідні: user=${userId}, ${from}..${to}`);
 }
