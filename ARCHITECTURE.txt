@@ -5,20 +5,22 @@
 
 ## Структура
 src/
-  index.ts          # сервер + webhook
-  bot.ts            # сборка бота и middleware
-  config.ts         # env
-  db/               # schema.ts, client.js, migrations/
-  middleware/       # user.js (загрузка юзера, tz), plan.js (FREE/PRO)
+  index.js          # сервер + webhook / polling
+  bot.js            # сборка бота и middleware
+  config.js         # env (zod)
+  i18n.js
+  db/               # schema.js, client.js, migrate.js, migrations/
+  middleware/       # user.js (загрузка юзера, tz); plan.js (FREE/PRO) — будет на шаге 8
   locales/          # uk.ftl, ru.ftl
-  conversations/    # cash.js (с пробегом), expense.js, rent.js
-  handlers/         # menu, reports, history, settings
-  services/         # finance.js (агрегация периодов), mileage.js, payments.js (LiqPay)
-  keyboards/
+  conversations/    # cash.js, expense.js, rent.js, daysoff.js, common.js
+  handlers/         # start, menu, settings, panel; позже history, reports
+  services/         # finance.js, cash.js, expenses.js, rent.js, mileage.js, money.js, dates.js; позже payments.js
+  keyboards/        # main.js, language.js
 
 ## Таблицы
 - users: id, telegram_id (unique), lang, tz, plan, pro_until, created_at
-- rent_rates: user_id, daily_amount, valid_from
+- rent_rates: user_id, daily_amount, weekdays (smallint, маска Пн..Вс, 127 = все), valid_from; PK (user_id, valid_from)
+- rent_days_off: user_id, date; PK (user_id, date). Дни без начисления аренды (ремонт, ТО)
 - income_entries: user_id, date, source (total|ontaxi|uklon|cash), amount, deleted_at; unique (user_id, date, source)
 - daily_mileage: user_id, date, km (int), updated_at; unique (user_id, date)
 - expense_entries: user_id, date, kind (fuel|other), category, amount, note, deleted_at
@@ -34,6 +36,9 @@ src/
 - PRO в отчётах: всё из FREE, плюс средний пробег за смену, грн/км по дням, лучший и худший день по грн/км, сравнение грн/км между периодами, расходы на 1 км по категориям.
 - PRO: pro_until; оплата LiqPay, callback проверяет подпись и продлевает на 30 дней по order_id (идемпотентно). В MVP есть админ-команда ручной выдачи PRO.
 - Webhook с secret token, Postgres как плагин Railway, деплой из main.
+- Аренда: по умолчанию по календарным дням, но ставка может иметь маску оплачиваемых дней
+  и исключения в rent_days_off. Считается в запросе (generate_series + lateral по rent_rates),
+  строк на каждый день нет. До первой ставки = 0; daily_amount = 0 означает «своё авто».
 
 ## Env (только имена)
 BOT_TOKEN, DATABASE_URL, WEBHOOK_URL, WEBHOOK_SECRET, LIQPAY_PUBLIC_KEY, LIQPAY_PRIVATE_KEY, ADMIN_TELEGRAM_ID
