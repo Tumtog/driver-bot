@@ -41,3 +41,27 @@ export async function listExpenses(userId, date) {
     )
     .orderBy(asc(expenseEntries.id));
 }
+// Фільтр завжди включає userId: callback_data можна підробити
+const ownExpense = (userId, id) =>
+  and(
+    eq(expenseEntries.id, id),
+    eq(expenseEntries.userId, userId),
+    isNull(expenseEntries.deletedAt),
+  );
+
+export async function getExpense(userId, id) {
+  const [row] = await db
+    .select()
+    .from(expenseEntries)
+    .where(ownExpense(userId, id))
+    .limit(1);
+  return row ?? null;
+}
+
+export async function updateExpense(userId, id, values) {
+  await db.update(expenseEntries).set(values).where(ownExpense(userId, id));
+}
+
+export async function deleteExpense(userId, id) {
+  await updateExpense(userId, id, { deletedAt: new Date() });
+}

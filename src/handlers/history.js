@@ -1,6 +1,8 @@
 import { Composer, InlineKeyboard } from "grammy";
 import { getDaySummary } from "../services/finance.js";
 import { listExpenses } from "../services/expenses.js";
+import { getCash } from "../services/cash.js";
+import { getMileage } from "../services/mileage.js";
 import { todayLocal, shiftDate, formatShort, formatFull } from "../services/dates.js";
 import { formatUah } from "../services/money.js";
 import { renderDayPanel } from "./panel.js";
@@ -48,6 +50,12 @@ async function renderList(t, userId, tz, endDate) {
 const escapeHtml = (s) =>
   s.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");
 
+export const expenseLabel = (t, e) =>
+  e.kind === "fuel" ? t("exp-type-fuel") : t(`exp-cat-${e.category ?? "misc"}`);
+
+// Нові записи на FREE: тільки за сьогодні та вчора
+export const canAddOn = (date, today) => date === today || date === shiftDate(today, -1);
+
 // Тільки рядки та boolean: безпечно для conversation.external
 export async function renderHistoryDay(t, userId, date, tz) {
   const panel = await renderDayPanel(t, userId, date, tz);
@@ -57,18 +65,34 @@ export async function renderHistoryDay(t, userId, date, tz) {
   if (expenses.length) {
     lines.push("", t("hist-expenses-list"));
     for (const e of expenses) {
-      const label =
-        e.kind === "fuel" ? t("exp-type-fuel") : t(`exp-cat-${e.category ?? "misc"}`);
+      const label = expenseLabel(t, e);
       lines.push(t("hist-expense-row", { label, amount: formatUah(e.amount) }));
       if (e.note) lines.push(t("exp-confirm-note", { note: escapeHtml(e.note) }));
     }
   }
 
-  return { text: lines.join("\n"), needRent: panel.needRent };
+  const canAdd = canAddOn(date, todayLocal(tz));
+  return {
+    text: lines.join("\n"),
+    needRent: panel.needRent,
+    showCash: canAdd || (await getCash(userId, date)) !== null,
+    showKm: canAdd || (await getMileage(userId, date)) !== null,
+    expenses: expenses.map((e) => ({
+      id: e.id,
+      label: expenseLabel(t, e),
+      amount: formatUah(e.amount),
+    })),
+  };
 }
 
 export function historyDayExtra(t, day, date) {
   const kb = new InlineKeyboard();
+  if (day.showCash) kb.text(t("hist-btn-cash"), `hist:item:cash:${date}`);
+  if (day.showKm) kb.text(t("hist-btn-km"), `hist:item:km:${date}`);
+  kb.row();
+  for (const e of day.expenses) {
+    kb.text(t("hist-btn-expense", { label: e.label, amount: e.amount }), `hist:item:exp:${e.id}`).row();
+  }
   if (day.needRent) kb.text(t("btn-set-rent"), "rent:start").row();
   // Повертаємось на сторінку, яка починається з цього дня
   kb.text(t("hist-back"), `hist:list:${date}`);
