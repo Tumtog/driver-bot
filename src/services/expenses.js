@@ -1,8 +1,16 @@
 import { db } from "../db/client.js";
 import { expenseEntries } from "../db/schema.js";
+import { and, asc, eq, isNull } from "drizzle-orm";
 
 // Each expense is a separate row (no upsert, unlike cash)
-export async function saveExpense({ userId, date, kind, category, amount, note }) {
+export async function saveExpense({
+  userId,
+  date,
+  kind,
+  category,
+  amount,
+  note,
+}) {
   await db.insert(expenseEntries).values({
     userId,
     date,
@@ -11,4 +19,25 @@ export async function saveExpense({ userId, date, kind, category, amount, note }
     amount, // bigint, kopecks
     note: note ?? null,
   });
+}
+
+// Витрати за дату (без видалених), у порядку внесення
+export async function listExpenses(userId, date) {
+  return db
+    .select({
+      id: expenseEntries.id,
+      kind: expenseEntries.kind,
+      category: expenseEntries.category,
+      amount: expenseEntries.amount,
+      note: expenseEntries.note,
+    })
+    .from(expenseEntries)
+    .where(
+      and(
+        eq(expenseEntries.userId, userId),
+        eq(expenseEntries.date, date),
+        isNull(expenseEntries.deletedAt),
+      ),
+    )
+    .orderBy(asc(expenseEntries.id));
 }

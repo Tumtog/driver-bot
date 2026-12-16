@@ -30,7 +30,7 @@ menuComposer.filter(isMenu("menu-home"), async (ctx) => {
   await replyDayPanel(ctx, todayLocal(ctx.user.tz));
 });
 // Placeholders until steps 5-7 are implemented
-for (const key of ["menu-reports", "menu-history"]) {
+for (const key of ["menu-reports"]) {
   menuComposer.filter(isMenu(key), async (ctx) => {
     await ctx.reply(ctx.t("menu-soon"));
   });

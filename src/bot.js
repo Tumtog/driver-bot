@@ -11,6 +11,8 @@ import { rentConversation } from "./conversations/rent.js";
 import { daysOffConversation } from "./conversations/daysoff.js";
 import { settingsComposer } from "./handlers/settings.js";
 import { menuComposer } from "./handlers/menu.js";
+import { historyComposer } from "./handlers/history.js";
+import { historyDateConversation } from "./conversations/history-date.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -45,9 +47,16 @@ export function createBot() {
       plugins: [userMiddleware, i18n],
     }),
   );
+  bot.use(
+  createConversation(historyDateConversation, {
+    id: "histDate",
+    plugins: [userMiddleware, i18n],
+  }),
+);
   bot.use(onboarding);
   bot.use(menuComposer);
   bot.use(settingsComposer);
+  bot.use(historyComposer);
 
   // Страховка: старі/невідомі inline-кнопки не мають "висіти" зі спінером
   bot.on("callback_query:data", async (ctx) => {
