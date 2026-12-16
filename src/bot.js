@@ -11,6 +11,11 @@ import { rentConversation } from "./conversations/rent.js";
 import { daysOffConversation } from "./conversations/daysoff.js";
 import { settingsComposer } from "./handlers/settings.js";
 import { menuComposer } from "./handlers/menu.js";
+import { historyComposer } from "./handlers/history.js";
+import { historyDateConversation } from "./conversations/history-date.js";
+import { historyItemComposer } from "./handlers/history-item.js";
+import { historyEditConversation } from "./conversations/history-edit.js";
+import { isMenuText } from "./conversations/common.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -20,6 +25,14 @@ export function createBot() {
   bot.use(userMiddleware);
   bot.use(i18n);
   bot.use(conversations());
+  // Кнопка меню або історії закриває відкритий діалог і виконується одразу
+  bot.use(async (ctx, next) => {
+    const text = ctx.message?.text;
+    const isHistory = ctx.callbackQuery?.data?.startsWith("hist:");
+    if (isHistory || (text && isMenuText(ctx, text)))
+      await ctx.conversation.exitAll();
+    return next();
+  });
   bot.use(
     createConversation(cashConversation, {
       id: "cash",
@@ -45,9 +58,23 @@ export function createBot() {
       plugins: [userMiddleware, i18n],
     }),
   );
+  bot.use(
+    createConversation(historyDateConversation, {
+      id: "histDate",
+      plugins: [userMiddleware, i18n],
+    }),
+  );
+  bot.use(
+    createConversation(historyEditConversation, {
+      id: "histEdit",
+      plugins: [userMiddleware, i18n],
+    }),
+  );
   bot.use(onboarding);
   bot.use(menuComposer);
   bot.use(settingsComposer);
+  bot.use(historyComposer);
+  bot.use(historyItemComposer);
 
   // Страховка: старі/невідомі inline-кнопки не мають "висіти" зі спінером
   bot.on("callback_query:data", async (ctx) => {
