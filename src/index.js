@@ -3,8 +3,14 @@ import { webhookCallback } from "grammy";
 import { createBot } from "./bot.js";
 import { config } from "./config.js";
 import { sql } from "./db/client.js";
+import { cleanupStaleConversations } from "./services/conversation-storage.js";
 
 const bot = createBot();
+
+// Чистимо покинуті діалоги; збій очистки не повинен валити старт
+await cleanupStaleConversations().catch((err) =>
+  console.error("[conversations] Не вдалося очистити:", err.message),
+);
 
 if (config.WEBHOOK_URL) {
   const handle = webhookCallback(bot, "http", { secretToken: config.WEBHOOK_SECRET });
@@ -22,11 +28,17 @@ if (config.WEBHOOK_URL) {
   });
 
   server.listen(config.PORT, async () => {
-    await bot.api.setWebhook(`${config.WEBHOOK_URL}/webhook`, {
-      secret_token: config.WEBHOOK_SECRET,
-      drop_pending_updates: true,
-    });
-    console.log(`Webhook mode, port ${config.PORT}`);
+    try {
+      await bot.api.setWebhook(`${config.WEBHOOK_URL}/webhook`, {
+        secret_token: config.WEBHOOK_SECRET,
+        drop_pending_updates: true,
+      });
+      console.log(`Webhook mode, port ${config.PORT}`);
+    } catch (err) {
+      // Без webhook бот глухий, тому краще впасти й дати Railway перезапустити
+      console.error("[webhook] Не вдалося встановити webhook:", err.message);
+      process.exit(1);
+    }
   });
 
   const shutdown = async () => {

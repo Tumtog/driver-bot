@@ -14,7 +14,7 @@ src/
   locales/          # uk.ftl, ru.ftl
   conversations/    # cash.js, expense.js, rent.js, daysoff.js, common.js
   handlers/         # start, menu, settings, panel; позже history, reports
-  services/         # finance.js, cash.js, expenses.js, rent.js, mileage.js, money.js, dates.js; позже payments.js
+  services/         # finance.js, cash.js, expenses.js, rent.js, mileage.js, money.js, dates.js, conversation-storage.js; позже payments.js
   keyboards/        # main.js, language.js
 
 ## Таблицы
@@ -25,6 +25,7 @@ src/
 - daily_mileage: user_id, date, km (int), updated_at; unique (user_id, date)
 - expense_entries: user_id, date, kind (fuel|other), category, amount, note, deleted_at
 - payments: user_id, provider, order_id (unique), amount, status, created_at
+- conversation_state: key (PK), value (text, JSON), updated_at. Состояние diaлогов grammY conversations
 
 ## Правила
 - Деньги: bigint в копейках. Удаление мягкое (deleted_at).
