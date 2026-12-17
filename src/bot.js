@@ -16,6 +16,7 @@ import { historyDateConversation } from "./conversations/history-date.js";
 import { historyItemComposer } from "./handlers/history-item.js";
 import { historyEditConversation } from "./conversations/history-edit.js";
 import { isMenuText } from "./conversations/common.js";
+import { conversationStorage } from "./services/conversation-storage.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -24,7 +25,18 @@ export function createBot() {
   // Порядок: userMiddleware -> i18n -> conversations -> handlers
   bot.use(userMiddleware);
   bot.use(i18n);
-  bot.use(conversations());
+  // Стан діалогів у Postgres: після деплою діалог продовжується з того ж кроку
+  bot.use(
+    conversations({
+      storage: {
+        type: "key",
+        // Підвищуйте версію, коли міняєте кроки діалогів: старий стан буде відкинуто
+        version: 1,
+        prefix: "convo:",
+        adapter: conversationStorage,
+      },
+    }),
+  );
   // Кнопка меню або історії закриває відкритий діалог і виконується одразу
   bot.use(async (ctx, next) => {
     const text = ctx.message?.text;

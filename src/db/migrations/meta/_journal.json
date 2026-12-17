@@ -22,6 +22,13 @@
       "when": 1796811157275,
       "tag": "0002_curly_microchip",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797498523621,
+      "tag": "0003_tough_skullbuster",
+      "breakpoints": true
     }
   ]
 }

@@ -130,3 +130,11 @@ export const rentDaysOff = pgTable(
   },
   (t) => [primaryKey({ columns: [t.userId, t.date] })],
 );
+// Стан діалогів grammY conversations (JSON як текст)
+export const conversationState = pgTable("conversation_state", {
+  key: text("key").primaryKey(),
+  value: text("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow(),
+});
