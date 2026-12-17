@@ -8,14 +8,14 @@
   "engines": {
     "node": ">=20.6"
   },
- "scripts": {
-  "dev": "node --watch --env-file=.env src/index.js",
-  "start": "node src/index.js",
-  "db:local": "pglite-server --db=.pglite --port=5432",
-  "db:generate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs generate",
-  "db:migrate": "node src/db/migrate.js",
-  "db:migrate:dev": "node --env-file=.env src/db/migrate.js"
-},
+  "scripts": {
+    "dev": "node --watch --env-file=.env src/index.js",
+    "start": "node src/index.js",
+    "db:local": "pglite-server --db=.pglite --port=5432",
+    "db:generate": "node --env-file=.env node_modules/drizzle-kit/bin.cjs generate",
+    "db:migrate": "node src/db/migrate.js",
+    "db:migrate:dev": "node --env-file=.env src/db/migrate.js"
+  },
   "repository": {
     "type": "git",
     "url": "git+https://github.com/Tumtog/driver-bot.git"
@@ -30,6 +30,7 @@
   "dependencies": {
     "@grammyjs/conversations": "^2.1.1",
     "@grammyjs/i18n": "^1.1.2",
+    "@grammyjs/runner": "^2.0.3",
     "drizzle-orm": "^0.45.4",
     "grammy": "^1.48.0",
     "postgres": "^4.2.0",
