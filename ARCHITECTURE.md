@@ -13,7 +13,7 @@ src/
   middleware/       # user.js (загрузка юзера, tz); plan.js (FREE/PRO) — будет на шаге 8
   locales/          # uk.ftl, ru.ftl
   conversations/    # cash.js, expense.js, rent.js, daysoff.js, common.js
-  handlers/         # start, menu, settings, panel; позже history, reports
+  handlers/         # start, menu, settings, panel; позже history, reporjs
   services/         # finance.js, cash.js, expenses.js, rent.js, mileage.js, money.js, dates.js, conversation-storage.js; позже payments.js
   keyboards/        # main.js, language.js
 
@@ -32,7 +32,7 @@ src/
 - Аренда по календарным дням: считается в запросе через rent_rates + generate_series, строк на каждый день нет.
 - FREE пишет кассу в source=total, PRO по службам. При апгрейде старые записи остаются total.
 - Пробег: целые км, один раз в день (не по службам). Необязательный шаг в конце сценария кассы («Пробег за день? [Пропустить]»). При PRO с несколькими источниками спрашивается после последнего. Редактируется в «Истории». Повторный ввод за дату перезаписывает значение.
-- Метрики «за км» (services/mileage.ts): берутся только дни, где есть запись в daily_mileage; выручка и расходы (включая аренду) для числителя считаются за те же дни. Нет дней с пробегом: блок не показывается.
+- Метрики «за км» (services/mileage.js): берутся только дни, где есть запись в daily_mileage; выручка и расходы (включая аренду) для числителя считаются за те же дни. Нет дней с пробегом: блок не показывается.
 - FREE в отчётах: выручка за 1 км, чистыми за 1 км, общий пробег за период.
 - PRO в отчётах: всё из FREE, плюс средний пробег за смену, грн/км по дням, лучший и худший день по грн/км, сравнение грн/км между периодами, расходы на 1 км по категориям.
 - PRO: pro_until; оплата LiqPay, callback проверяет подпись и продлевает на 30 дней по order_id (идемпотентно). В MVP есть админ-команда ручной выдачи PRO.

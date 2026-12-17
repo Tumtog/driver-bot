@@ -17,10 +17,12 @@ import { historyItemComposer } from "./handlers/history-item.js";
 import { historyEditConversation } from "./conversations/history-edit.js";
 import { isMenuText } from "./conversations/common.js";
 import { conversationStorage } from "./services/conversation-storage.js";
+import { sequentialize } from "@grammyjs/runner";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
-
+  // Апдейти одного чату обробляються по черзі: без гонок у діалогах і дублів збереження
+  bot.use(sequentialize((ctx) => ctx.chatId?.toString()));
   // Користувач має завантажитись до i18n: мова береться з ctx.user
   // Порядок: userMiddleware -> i18n -> conversations -> handlers
   bot.use(userMiddleware);
@@ -91,7 +93,10 @@ export function createBot() {
   // Страховка: старі/невідомі inline-кнопки не мають "висіти" зі спінером
   bot.on("callback_query:data", async (ctx) => {
     console.log(`[bot] Необроблений callback: ${ctx.callbackQuery.data}`);
-    await ctx.answerCallbackQuery();
+    await ctx.answerCallbackQuery({
+      text: ctx.t("btn-expired"),
+      show_alert: true,
+    });
   });
   bot.catch((err) => console.error("Bot error:", err.error));
   return bot;
