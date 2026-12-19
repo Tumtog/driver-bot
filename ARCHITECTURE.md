@@ -12,8 +12,8 @@ src/
   db/               # schema.js, client.js, migrate.js, migrations/
   middleware/       # user.js (загрузка юзера, tz); plan.js (FREE/PRO) — будет на шаге 8
   locales/          # uk.ftl, ru.ftl
-  conversations/    # cash.js, expense.js, rent.js, daysoff.js, common.js
-  handlers/         # start, menu, settings, panel; позже history, reporjs
+  conversations/    # cash.js, expense.js, rent.js, daysoff.js, history-date.js, history-edit.js, common.js
+  handlers/         # start, menu, settings, panel, history, history-item; позже reports
   services/         # finance.js, cash.js, expenses.js, rent.js, mileage.js, money.js, dates.js, conversation-storage.js; позже payments.js
   keyboards/        # main.js, language.js
 

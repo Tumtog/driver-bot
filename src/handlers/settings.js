@@ -2,6 +2,7 @@ import { Composer, InlineKeyboard } from "grammy";
 import { getRateOn, formatWeekdays } from "../services/rent.js";
 import { todayLocal, formatFull } from "../services/dates.js";
 import { formatUah } from "../services/money.js";
+import { languageKeyboard } from "../keyboards/language.js";
 
 export const settingsComposer = new Composer();
 
@@ -9,7 +10,10 @@ settingsComposer.filter(
   (ctx) => ctx.message?.text === ctx.t("menu-settings"),
   async (ctx) => {
     await ctx.reply(ctx.t("settings-title"), {
-      reply_markup: new InlineKeyboard().text(ctx.t("settings-rent"), "settings:rent"),
+      reply_markup: new InlineKeyboard()
+        .text(ctx.t("settings-rent"), "settings:rent")
+        .row()
+        .text(ctx.t("settings-language"), "settings:lang"),
     });
   },
 );
@@ -22,13 +26,21 @@ settingsComposer.callbackQuery("settings:rent", async (ctx) => {
 
   let text;
   if (!rate) text = t("rent-screen-none");
-  else if (rate.dailyAmount === 0n) text = t("rent-screen-own", { date: formatFull(rate.validFrom) });
+  else if (rate.dailyAmount === 0n)
+    text = t("rent-screen-own", { date: formatFull(rate.validFrom) });
   else
     text = t("rent-screen-rate", {
       amount: formatUah(rate.dailyAmount),
       days: formatWeekdays(t, rate.weekdays),
       date: formatFull(rate.validFrom),
     });
+  // Вибір мови з налаштувань: далі спрацьовує обробник "lang:*" з handlers/start.js
+  settingsComposer.callbackQuery("settings:lang", async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await ctx.reply(ctx.t("choose-language"), {
+      reply_markup: languageKeyboard(),
+    });
+  });
 
   await ctx.reply(text, {
     reply_markup: new InlineKeyboard()
