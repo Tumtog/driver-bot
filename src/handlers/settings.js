@@ -18,7 +18,7 @@ settingsComposer.filter(
   },
 );
 
-// Екран аренди: поточна ставка + дії
+// Екран оренди: поточна ставка + дії
 settingsComposer.callbackQuery("settings:rent", async (ctx) => {
   await ctx.answerCallbackQuery();
   const t = ctx.t;
@@ -34,13 +34,24 @@ settingsComposer.callbackQuery("settings:rent", async (ctx) => {
       days: formatWeekdays(t, rate.weekdays),
       date: formatFull(rate.validFrom),
     });
-  // Вибір мови з налаштувань: далі спрацьовує обробник "lang:*" з handlers/start.js
-  settingsComposer.callbackQuery("settings:lang", async (ctx) => {
-    await ctx.answerCallbackQuery();
-    await ctx.reply(ctx.t("choose-language"), {
-      reply_markup: languageKeyboard(),
-    });
+
+  await ctx.reply(text, {
+    reply_markup: new InlineKeyboard()
+      .text(t("rent-btn-change"), "rent:start")
+      .row()
+      .text(t("rent-btn-off-add"), "rent:off:add")
+      .row()
+      .text(t("rent-btn-off-remove"), "rent:off:remove"),
   });
+});
+
+// Вибір мови з налаштувань: далі спрацьовує обробник "lang:*" з handlers/start.js
+settingsComposer.callbackQuery("settings:lang", async (ctx) => {
+  await ctx.answerCallbackQuery();
+  await ctx.reply(ctx.t("choose-language"), {
+    reply_markup: languageKeyboard(),
+  });
+});
 
   await ctx.reply(text, {
     reply_markup: new InlineKeyboard()
