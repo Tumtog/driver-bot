@@ -145,3 +145,5 @@ hist-delete-ask = Удалить эту запись?
 hist-back-day = ↩️ К дню
 hist-not-found = Запись не найдена. Откройте «Историю» ещё раз
 btn-expired = ⌛ Кнопка устарела. Начните действие заново
+settings-language = 🌐 Язык
+lang-changed = ✅ Язык изменён

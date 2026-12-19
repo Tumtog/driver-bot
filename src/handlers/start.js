@@ -8,16 +8,23 @@ import { mainMenu } from "../keyboards/main.js";
 
 export const onboarding = new Composer();
 
-// Вибір мови. Пізніше цей самий обробник використаємо в налаштуваннях
+// Вибір мови: і при першому запуску, і зі "Налаштувань"
 onboarding.callbackQuery(/^lang:(uk|ru)$/, async (ctx) => {
   const lang = ctx.match[1];
+  const hadLang = Boolean(ctx.user.lang);
   await db.update(users).set({ lang }).where(eq(users.id, ctx.user.id));
   ctx.user.lang = lang;
   await ctx.i18n.useLocale(lang);
+  console.log(
+    `[lang] Мову змінено: user=${ctx.user.id}, lang=${lang}, перший вибір=${!hadLang}`,
+  );
 
   await ctx.answerCallbackQuery();
   await ctx.deleteMessage().catch(() => {});
-  await ctx.reply(ctx.t("welcome"), { reply_markup: mainMenu(ctx) });
+  // Головне меню надсилаємо знову: підписи кнопок залежать від мови
+  await ctx.reply(ctx.t(hadLang ? "lang-changed" : "welcome"), {
+    reply_markup: mainMenu(ctx),
+  });
 });
 
 // Поки мову не обрано, показуємо тільки вибір мови (двома мовами одразу)
