@@ -53,16 +53,6 @@ settingsComposer.callbackQuery("settings:lang", async (ctx) => {
   });
 });
 
-  await ctx.reply(text, {
-    reply_markup: new InlineKeyboard()
-      .text(t("rent-btn-change"), "rent:start")
-      .row()
-      .text(t("rent-btn-off-add"), "rent:off:add")
-      .row()
-      .text(t("rent-btn-off-remove"), "rent:off:remove"),
-  });
-});
-
 // "rent:start" приходить і з панелі дня (підказка "Вказати оренду")
 settingsComposer.callbackQuery("rent:start", async (ctx) => {
   await ctx.answerCallbackQuery();
