@@ -94,7 +94,15 @@ export function createBot() {
   bot.use(historyComposer);
   bot.use(historyItemComposer);
   bot.use(reportsComposer);
-
+  // Кнопка "Скасувати" зі старого діалогу, який уже закрито (меню, звіти, історія):
+  // не показуємо помилку, а тихо прибираємо кнопки
+  bot.callbackQuery(/^(cash|exp|rent|off|histdate|he):cancel$/, async (ctx) => {
+    console.log(
+      `[bot] Скасування закритого діалогу: ${ctx.callbackQuery.data}`,
+    );
+    await ctx.answerCallbackQuery({ text: ctx.t("cash-cancelled") });
+    await ctx.editMessageReplyMarkup().catch(() => {});
+  });
   // Страховка: старі/невідомі inline-кнопки не мають "висіти" зі спінером
   bot.on("callback_query:data", async (ctx) => {
     console.log(`[bot] Необроблений callback: ${ctx.callbackQuery.data}`);
