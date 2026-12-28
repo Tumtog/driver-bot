@@ -18,6 +18,8 @@ import { historyEditConversation } from "./conversations/history-edit.js";
 import { isMenuText } from "./conversations/common.js";
 import { conversationStorage } from "./services/conversation-storage.js";
 import { sequentialize } from "@grammyjs/runner";
+import { reportsComposer } from "./handlers/reports.js";
+import { redact } from "./services/redact.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -39,11 +41,14 @@ export function createBot() {
       },
     }),
   );
-  // Кнопка меню або історії закриває відкритий діалог і виконується одразу
+  // Кнопка меню, історії або звітів закриває відкритий діалог і виконується одразу
   bot.use(async (ctx, next) => {
     const text = ctx.message?.text;
-    const isHistory = ctx.callbackQuery?.data?.startsWith("hist:");
-    if (isHistory || (text && isMenuText(ctx, text)))
+    const data = ctx.callbackQuery?.data;
+    // Кнопки самих діалогів не починаються з "hist:" та "rep:"
+    const isOutsideDialog =
+      data?.startsWith("hist:") || data?.startsWith("rep:");
+    if (isOutsideDialog || (text && isMenuText(ctx, text)))
       await ctx.conversation.exitAll();
     return next();
   });
@@ -89,7 +94,16 @@ export function createBot() {
   bot.use(settingsComposer);
   bot.use(historyComposer);
   bot.use(historyItemComposer);
-
+  bot.use(reportsComposer);
+  // Кнопка "Скасувати" зі старого діалогу, який уже закрито (меню, звіти, історія):
+  // не показуємо помилку, а тихо прибираємо кнопки
+  bot.callbackQuery(/^(cash|exp|rent|off|histdate|he):cancel$/, async (ctx) => {
+    console.log(
+      `[bot] Скасування закритого діалогу: ${ctx.callbackQuery.data}`,
+    );
+    await ctx.answerCallbackQuery({ text: ctx.t("cash-cancelled") });
+    await ctx.editMessageReplyMarkup().catch(() => {});
+  });
   // Страховка: старі/невідомі inline-кнопки не мають "висіти" зі спінером
   bot.on("callback_query:data", async (ctx) => {
     console.log(`[bot] Необроблений callback: ${ctx.callbackQuery.data}`);
@@ -98,6 +112,6 @@ export function createBot() {
       show_alert: true,
     });
   });
-  bot.catch((err) => console.error("Bot error:", err.error));
+  bot.catch((err) => console.error("[bot] Помилка:", redact(err.error)));
   return bot;
 }

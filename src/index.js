@@ -4,6 +4,7 @@ import { createBot } from "./bot.js";
 import { config } from "./config.js";
 import { sql } from "./db/client.js";
 import { cleanupStaleConversations } from "./services/conversation-storage.js";
+import { redact } from "./services/redact.js";
 
 const bot = createBot();
 
@@ -13,7 +14,11 @@ await cleanupStaleConversations().catch((err) =>
 );
 
 if (config.WEBHOOK_URL) {
-  const handle = webhookCallback(bot, "http", { secretToken: config.WEBHOOK_SECRET });
+  // onTimeout "return": на таймаут відповідаємо 200, щоб Telegram не надсилав апдейт повторно
+  const handle = webhookCallback(bot, "http", {
+    secretToken: config.WEBHOOK_SECRET,
+    onTimeout: "return",
+  });
 
   const server = createServer((req, res) => {
     if (req.url === "/health") {
@@ -21,7 +26,11 @@ if (config.WEBHOOK_URL) {
       return;
     }
     if (req.method === "POST" && req.url === "/webhook") {
-      handle(req, res);
+      // Помилка обробки не має валити процес
+      handle(req, res).catch((err) => {
+        console.error("[webhook] Помилка обробки:", redact(err));
+        if (!res.headersSent) res.writeHead(500).end();
+      });
       return;
     }
     res.writeHead(404).end();
@@ -36,7 +45,10 @@ if (config.WEBHOOK_URL) {
       console.log(`Webhook mode, port ${config.PORT}`);
     } catch (err) {
       // Без webhook бот глухий, тому краще впасти й дати Railway перезапустити
-      console.error("[webhook] Не вдалося встановити webhook:", err.message);
+      // Страховка: логуємо необроблені відхилення без токена
+      process.on("unhandledRejection", (err) =>
+        console.error("[process] Необроблене відхилення:", redact(err)),
+      );
       process.exit(1);
     }
   });
@@ -50,6 +62,8 @@ if (config.WEBHOOK_URL) {
   process.on("SIGINT", shutdown);
 } else {
   // Local development: long polling
-  await bot.api.deleteWebhook();
+  await bot.api.setWebhook(`${config.WEBHOOK_URL}/webhook`, {
+    secret_token: config.WEBHOOK_SECRET,
+  });
   await bot.start({ onStart: () => console.log("Polling mode") });
 }
