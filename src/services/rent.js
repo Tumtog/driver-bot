@@ -54,7 +54,12 @@ export async function getRateOn(userId, date) {
 }
 
 // Нова ставка з дати validFrom; повторне збереження тієї ж дати замінює ставку
-export async function saveRentRate({ userId, dailyAmount, weekdays, validFrom }) {
+export async function saveRentRate({
+  userId,
+  dailyAmount,
+  weekdays,
+  validFrom,
+}) {
   await db
     .insert(rentRates)
     .values({ userId, dailyAmount, weekdays, validFrom })
@@ -62,7 +67,9 @@ export async function saveRentRate({ userId, dailyAmount, weekdays, validFrom })
       target: [rentRates.userId, rentRates.validFrom],
       set: { dailyAmount, weekdays },
     });
-  console.log(`[rent] Ставку збережено: user=${userId}, з ${validFrom}, weekdays=${weekdays}`);
+  console.log(
+    `[rent] Ставку збережено: user=${userId}, з ${validFrom}, weekdays=${weekdays}`,
+  );
 }
 
 // Додає вихідні (оренда не нараховується) за період [from, to] включно
@@ -96,11 +103,15 @@ export async function removeDaysOff(userId, from, to) {
 // саме в цей день. До першої ставки оренда = 0.
 // generate_series по timestamp (не date), щоб не залежати від часового поясу сесії.
 export async function getRent(userId, from, to, onlyMileageDays = false) {
-  // Додатковий фільтр підставляється фрагментом, щоб не дублювати запит
+  // Дні з пробігом і з касою: лише вони потрапляють у метрики "за км"
   const mileageFilter = onlyMileageDays
     ? sql`and exists (
         select 1 from daily_mileage m
         where m.user_id = ${userId} and m.date = g.d::date
+      )
+      and exists (
+        select 1 from income_entries i
+        where i.user_id = ${userId} and i.date = g.d::date and i.deleted_at is null
       )`
     : sql``;
 

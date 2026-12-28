@@ -10,27 +10,34 @@ export async function renderDayPanel(t, userId, date, tz) {
   const isToday = date === todayLocal(tz);
 
   const lines = [
-    t(isToday ? "panel-title-today" : "panel-title-date", { date: formatShort(date) }),
+    t(isToday ? "panel-title-today" : "panel-title-date", {
+      date: formatShort(date),
+    }),
     "",
     t("panel-revenue", { amount: formatUah(s.revenue) }),
   ];
 
   // Рядки витрат показуємо лише ненульові (аренда прихована для "власного авто")
   const expenses = [];
-  if (s.rent > 0n) expenses.push(t("panel-rent", { amount: formatUah(s.rent) }));
-  if (s.fuel > 0n) expenses.push(t("panel-fuel", { amount: formatUah(s.fuel) }));
-  if (s.other > 0n) expenses.push(t("panel-other", { amount: formatUah(s.other) }));
+  if (s.rent > 0n)
+    expenses.push(t("panel-rent", { amount: formatUah(s.rent) }));
+  if (s.fuel > 0n)
+    expenses.push(t("panel-fuel", { amount: formatUah(s.fuel) }));
+  if (s.other > 0n)
+    expenses.push(t("panel-other", { amount: formatUah(s.other) }));
   if (expenses.length) lines.push("", t("panel-expenses"), ...expenses);
 
   lines.push("", t("panel-net", { amount: formatUah(s.net) }));
 
   if (s.km) {
-    lines.push(
-      "",
-      t("panel-km", { km: String(s.km) }),
-      t("panel-rev-km", { amount: formatUah(s.perKm.revenue) }),
-      t("panel-net-km", { amount: formatUah(s.perKm.net) }),
-    );
+    lines.push("", t("panel-km", { km: String(s.km) }));
+    // Показники за 1 км лише коли за день є й каса
+    if (s.perKm) {
+      lines.push(
+        t("panel-rev-km", { amount: formatUah(s.perKm.revenue) }),
+        t("panel-net-km", { amount: formatUah(s.perKm.net) }),
+      );
+    }
   }
 
   const needRent = !(await hasRentRate(userId));

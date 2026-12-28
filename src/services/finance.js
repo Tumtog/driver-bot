@@ -31,7 +31,9 @@ export async function getDaySummary(userId, date) {
       ),
     )
     .groupBy(expenseEntries.kind);
-  const byKind = Object.fromEntries(expRows.map((r) => [r.kind, BigInt(r.total)]));
+  const byKind = Object.fromEntries(
+    expRows.map((r) => [r.kind, BigInt(r.total)]),
+  );
 
   const revenue = BigInt(inc.total);
   const rent = await getRent(userId, date, date);
@@ -39,10 +41,15 @@ export async function getDaySummary(userId, date) {
   const other = byKind.other ?? 0n;
   const net = revenue - rent - fuel - other;
 
-  // Метрики "за км" лише для дня з пробігом
+  // Метрики "за км" лише для дня з пробігом і касою
   const km = await getMileage(userId, date);
-  const perKm = km ? { revenue: revenue / BigInt(km), net: net / BigInt(km) } : null;
+  const perKm =
+    km && revenue > 0n
+      ? { revenue: revenue / BigInt(km), net: net / BigInt(km) }
+      : null;
 
-  console.log(`[finance] Підсумок дня: user=${userId}, date=${date}, km=${km ?? "—"}`);
+  console.log(
+    `[finance] Підсумок дня: user=${userId}, date=${date}, km=${km ?? "—"}`,
+  );
   return { revenue, rent, fuel, other, net, km, perKm };
 }

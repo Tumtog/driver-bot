@@ -19,6 +19,7 @@ import { isMenuText } from "./conversations/common.js";
 import { conversationStorage } from "./services/conversation-storage.js";
 import { sequentialize } from "@grammyjs/runner";
 import { reportsComposer } from "./handlers/reports.js";
+import { redact } from "./services/redact.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -111,6 +112,6 @@ export function createBot() {
       show_alert: true,
     });
   });
-  bot.catch((err) => console.error("Bot error:", err.error));
+  bot.catch((err) => console.error("[bot] Помилка:", redact(err.error)));
   return bot;
 }

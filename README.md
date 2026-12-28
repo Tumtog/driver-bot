@@ -7,8 +7,7 @@ Telegram-бот для учёта дохода и расходов водите�
 Node.js >= 20.6, grammY (+ conversations, i18n), Drizzle ORM, PostgreSQL, Railway (webhook).
 
 ## Запуск локально
-1. Скопируй `.env.example` в `.env` и заполни: BOT_TOKEN, DATABASE_URL, WEBHOOK_SECRET.
-   Оставь WEBHOOK_URL пустым, тогда бот работает через long polling.
+1. Скопируй `.env.example` в `.env`.
 2. `npm install`
 3. `npm run db:migrate:dev`
 4. `npm run dev`

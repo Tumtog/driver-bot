@@ -4,13 +4,21 @@ import { incomeEntries, expenseEntries } from "../db/schema.js";
 import { getRent } from "./rent.js";
 import { shiftDate } from "./dates.js";
 
-export const PERIODS = ["today", "yesterday", "week", "prevweek", "month", "prevmonth"];
+export const PERIODS = [
+  "today",
+  "yesterday",
+  "week",
+  "prevweek",
+  "month",
+  "prevmonth",
+];
 
 // sum() повертаємо текстом, щоб не втратити точність bigint
 const sumOf = (col) => sql`coalesce(sum(${col}), 0)::text`;
 
 // 0 = Пн ... 6 = Нд
-const weekdayIndex = (iso) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
+const weekdayIndex = (iso) =>
+  (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
 const monthStart = (iso) => `${iso.slice(0, 8)}01`;
 
 // Код періоду -> { from, to } (YYYY-MM-DD, обидві дати включно).
@@ -67,7 +75,9 @@ export async function getPeriodReport(userId, from, to) {
       ),
     )
     .groupBy(expenseEntries.kind);
-  const byKind = Object.fromEntries(expRows.map((r) => [r.kind, BigInt(r.total)]));
+  const byKind = Object.fromEntries(
+    expRows.map((r) => [r.kind, BigInt(r.total)]),
+  );
 
   const revenue = BigInt(inc.total);
   const rent = await getRent(userId, from, to);
@@ -82,16 +92,22 @@ export async function getPeriodReport(userId, from, to) {
   return { revenue, rent, fuel, other, net, perKm };
 }
 
-// null, якщо у періоді немає жодного дня з пробігом
+// null, якщо у періоді немає жодного дня з пробігом і касою
 async function getPerKm(userId, from, to) {
+  // Дні, де є і пробіг, і каса: лише вони потрапляють у метрики "за км"
   const [mil] = await db.execute(sql`
-    select coalesce(sum(km), 0)::int as km, count(*)::int as days
-    from daily_mileage
-    where user_id = ${userId} and date between ${from}::date and ${to}::date
+    select coalesce(sum(m.km), 0)::int as km, count(*)::int as days
+    from daily_mileage m
+    where m.user_id = ${userId}
+      and m.date between ${from}::date and ${to}::date
+      and exists (
+        select 1 from income_entries i
+        where i.user_id = m.user_id and i.date = m.date and i.deleted_at is null
+      )
   `);
   if (!mil.days || !mil.km) return null;
 
-  // Виручка та витрати лише за дні, де є запис пробігу
+  // Виручка за ті самі дні (join з пробігом гарантує, що день є в mil)
   const [inc] = await db.execute(sql`
     select coalesce(sum(i.amount), 0)::text as v
     from income_entries i
@@ -100,6 +116,7 @@ async function getPerKm(userId, from, to) {
       and i.date between ${from}::date and ${to}::date
       and i.deleted_at is null
   `);
+  // Витрати за ті самі дні: потрібна і каса, і пробіг
   const [exp] = await db.execute(sql`
     select coalesce(sum(e.amount), 0)::text as v
     from expense_entries e
@@ -107,6 +124,10 @@ async function getPerKm(userId, from, to) {
     where e.user_id = ${userId}
       and e.date between ${from}::date and ${to}::date
       and e.deleted_at is null
+      and exists (
+        select 1 from income_entries i
+        where i.user_id = e.user_id and i.date = e.date and i.deleted_at is null
+      )
   `);
   const rent = await getRent(userId, from, to, true);
 
