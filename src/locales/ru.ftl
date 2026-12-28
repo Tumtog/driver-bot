@@ -159,3 +159,14 @@ rep-p-month = Текущий месяц
 rep-p-prevmonth = Прошлый месяц
 rep-km-total = 🛣 Пробег: { $km } км ({ $days } дн.)
 rep-km-note = ℹ️ Показатели за 1 км учитывают только дни с указанным пробегом
+adm-home =
+    🛠 Админ-меню
+    Пользователей: { $total }, из них PRO: { $pro }
+    Ниже последние. Поиск: /admin <telegram_id>
+adm-user-pro = 👤 { $id }: ⭐ PRO до { $date }
+adm-user-free = 👤 { $id }: FREE
+adm-grant = +{ $days } дн.
+adm-revoke = 🚫 Отменить PRO
+adm-revoke-ask = Отменить PRO для { $id }?
+adm-not-found = Пользователь не найден
+adm-back = ↩️ Назад

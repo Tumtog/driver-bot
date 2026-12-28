@@ -20,6 +20,7 @@ import { conversationStorage } from "./services/conversation-storage.js";
 import { sequentialize } from "@grammyjs/runner";
 import { reportsComposer } from "./handlers/reports.js";
 import { redact } from "./services/redact.js";
+import { adminComposer } from "./handlers/admin.js";
 
 export function createBot() {
   const bot = new Bot(config.BOT_TOKEN);
@@ -47,9 +48,10 @@ export function createBot() {
     const data = ctx.callbackQuery?.data;
     // Кнопки самих діалогів не починаються з "hist:" та "rep:"
     const isOutsideDialog =
-      data?.startsWith("hist:") || data?.startsWith("rep:");
-    if (isOutsideDialog || (text && isMenuText(ctx, text)))
-      await ctx.conversation.exitAll();
+      data?.startsWith("hist:") ||
+      data?.startsWith("rep:") ||
+      data?.startsWith("adm:") ||
+      text?.startsWith("/admin");
     return next();
   });
   bot.use(
@@ -90,6 +92,7 @@ export function createBot() {
     }),
   );
   bot.use(onboarding);
+  bot.use(adminComposer);
   bot.use(menuComposer);
   bot.use(settingsComposer);
   bot.use(historyComposer);
